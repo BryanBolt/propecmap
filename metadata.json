@@ -1,0 +1,6 @@
+{
+  "name": "ProspecMap",
+  "description": "Plateforme de prospection B2B connectee a Google Maps, Gmail et Google Sheets avec enrichissement multi-canal, IA et automation anti-spam.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

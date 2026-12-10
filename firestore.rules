@@ -1,0 +1,155 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    match /prospects/{prospectId} {
+      allow get, list, delete: if request.auth != null &&
+        request.auth.token.email_verified == true &&
+        resource.data.ownerId == request.auth.uid;
+
+      allow create: if request.auth != null &&
+        request.auth.token.email_verified == true &&
+        request.resource.data.ownerId == request.auth.uid &&
+        request.resource.data.keys().hasAll(['ownerId', 'companyName', 'status', 'source', 'createdAt', 'updatedAt']) &&
+        request.resource.data.keys().hasOnly([
+          'ownerId', 'placeId', 'companyName', 'category', 'address', 'city',
+          'lat', 'lng', 'phone', 'website', 'googleMapsUri', 'rating', 'reviewCount',
+          'email', 'extraEmails', 'whatsapp', 'linkedin', 'instagram', 'facebook',
+          'twitter', 'siteSummary', 'enriched', 'siteAudit', 'scoring', 'openData',
+          'status', 'sequenceId', 'currentStep', 'nextActionAt', 'lastContactedAt',
+          'gmailThreadId', 'gmailMessageId', 'notes', 'source', 'createdAt', 'updatedAt'
+        ]) &&
+        request.resource.data.companyName is string &&
+        request.resource.data.companyName.size() >= 1 &&
+        request.resource.data.companyName.size() <= 200 &&
+        request.resource.data.status in ['nouveau', 'enrichi', 'en_sequence', 'envoye', 'repondu', 'qualifie', 'desinscrit'] &&
+        request.resource.data.source in ['google_maps', 'google_sheets', 'manuel', 'data_gouv'] &&
+        request.resource.data.createdAt == request.time &&
+        request.resource.data.updatedAt == request.time;
+
+      allow update: if request.auth != null &&
+        request.auth.token.email_verified == true &&
+        resource.data.ownerId == request.auth.uid &&
+        resource.data.status != 'desinscrit' &&
+        request.resource.data.ownerId == resource.data.ownerId &&
+        request.resource.data.createdAt == resource.data.createdAt &&
+        request.resource.data.updatedAt == request.time &&
+        request.resource.data.status in ['nouveau', 'enrichi', 'en_sequence', 'envoye', 'repondu', 'qualifie', 'desinscrit'] &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'companyName', 'category', 'address', 'city', 'phone', 'website',
+          'email', 'extraEmails', 'whatsapp', 'linkedin', 'instagram',
+          'facebook', 'twitter', 'siteSummary', 'enriched', 'siteAudit',
+          'scoring', 'openData', 'status', 'sequenceId', 'currentStep', 'nextActionAt',
+          'lastContactedAt', 'gmailThreadId', 'gmailMessageId', 'notes', 'updatedAt'
+        ]);
+    }
+
+    match /sequences/{sequenceId} {
+      allow get, list, delete: if request.auth != null &&
+        request.auth.token.email_verified == true &&
+        resource.data.ownerId == request.auth.uid;
+
+      allow create: if request.auth != null &&
+        request.auth.token.email_verified == true &&
+        request.resource.data.ownerId == request.auth.uid &&
+        request.resource.data.keys().hasAll(['ownerId', 'name', 'tone', 'steps', 'createdAt', 'updatedAt']) &&
+        request.resource.data.keys().hasOnly([
+          'ownerId', 'name', 'offerContext', 'senderName', 'senderRole', 'tone',
+          'active', 'stopOnReply', 'includeUnsubscribe', 'plainTextMode',
+          'dailyQuota', 'hourlyCap', 'warmupEnabled', 'minDelaySec', 'maxDelaySec',
+          'sendWindowStart', 'sendWindowEnd', 'steps', 'createdAt', 'updatedAt'
+        ]) &&
+        request.resource.data.name is string &&
+        request.resource.data.name.size() >= 1 &&
+        request.resource.data.name.size() <= 160 &&
+        request.resource.data.tone in ['professionnel', 'chaleureux', 'direct', 'consultatif'] &&
+        request.resource.data.dailyQuota is int &&
+        request.resource.data.dailyQuota >= 1 &&
+        request.resource.data.dailyQuota <= 500 &&
+        request.resource.data.steps is list &&
+        request.resource.data.steps.size() >= 1 &&
+        request.resource.data.steps.size() <= 10 &&
+        request.resource.data.createdAt == request.time &&
+        request.resource.data.updatedAt == request.time;
+
+      allow update: if request.auth != null &&
+        request.auth.token.email_verified == true &&
+        resource.data.ownerId == request.auth.uid &&
+        request.resource.data.ownerId == resource.data.ownerId &&
+        request.resource.data.createdAt == resource.data.createdAt &&
+        request.resource.data.updatedAt == request.time &&
+        request.resource.data.tone in ['professionnel', 'chaleureux', 'direct', 'consultatif'] &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'name', 'offerContext', 'senderName', 'senderRole', 'tone', 'active',
+          'stopOnReply', 'includeUnsubscribe', 'plainTextMode', 'dailyQuota',
+          'hourlyCap', 'warmupEnabled', 'minDelaySec', 'maxDelaySec',
+          'sendWindowStart', 'sendWindowEnd', 'steps', 'updatedAt'
+        ]);
+    }
+
+    match /sendLogs/{logId} {
+      allow get, list, delete: if request.auth != null &&
+        request.auth.token.email_verified == true &&
+        resource.data.ownerId == request.auth.uid;
+
+      allow create: if request.auth != null &&
+        request.auth.token.email_verified == true &&
+        request.resource.data.ownerId == request.auth.uid &&
+        request.resource.data.keys().hasAll(['ownerId', 'prospectId', 'prospectName', 'channel', 'status', 'spamScore', 'createdAt']) &&
+        request.resource.data.keys().hasOnly([
+          'ownerId', 'prospectId', 'prospectName', 'recipientEmail', 'channel',
+          'sequenceId', 'stepNumber', 'subject', 'bodyPreview', 'gmailMessageId',
+          'gmailThreadId', 'status', 'spamScore', 'sentAt', 'createdAt'
+        ]) &&
+        request.resource.data.channel in ['gmail', 'gmail_draft', 'whatsapp', 'linkedin', 'phone'] &&
+        request.resource.data.status in ['sent', 'draft', 'replied', 'task_done', 'failed'] &&
+        request.resource.data.spamScore is int &&
+        request.resource.data.spamScore >= 0 &&
+        request.resource.data.spamScore <= 100 &&
+        request.resource.data.createdAt == request.time;
+
+      allow update: if false;
+    }
+
+    match /workspaceSettings/{settingId} {
+      allow get, delete: if request.auth != null &&
+        request.auth.token.email_verified == true &&
+        settingId == request.auth.uid &&
+        resource.data.ownerId == request.auth.uid;
+
+      allow list: if request.auth != null &&
+        request.auth.token.email_verified == true &&
+        resource.data.ownerId == request.auth.uid;
+
+      allow create: if request.auth != null &&
+        request.auth.token.email_verified == true &&
+        settingId == request.auth.uid &&
+        request.resource.data.ownerId == request.auth.uid &&
+        request.resource.data.keys().hasAll(['ownerId', 'dailySentCount', 'dailySentDate', 'updatedAt']) &&
+        request.resource.data.keys().hasOnly([
+          'ownerId', 'spreadsheetId', 'spreadsheetTitle', 'spreadsheetUrl',
+          'sheetTabName', 'lastSyncAt', 'lastSyncDirection', 'dailySentCount',
+          'dailySentDate', 'senderSignature', 'businessProfile', 'updatedAt'
+        ]) &&
+        request.resource.data.dailySentCount is int &&
+        request.resource.data.dailySentCount >= 0 &&
+        request.resource.data.dailySentCount <= 2000 &&
+        request.resource.data.updatedAt == request.time;
+
+      allow update: if request.auth != null &&
+        request.auth.token.email_verified == true &&
+        settingId == request.auth.uid &&
+        resource.data.ownerId == request.auth.uid &&
+        request.resource.data.ownerId == resource.data.ownerId &&
+        request.resource.data.updatedAt == request.time &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'spreadsheetId', 'spreadsheetTitle', 'spreadsheetUrl', 'sheetTabName',
+          'lastSyncAt', 'lastSyncDirection', 'dailySentCount', 'dailySentDate',
+          'senderSignature', 'businessProfile', 'updatedAt'
+        ]);
+    }
+  }
+}

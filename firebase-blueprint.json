@@ -1,0 +1,235 @@
+{
+  "entities": {
+    "Prospect": {
+      "title": "Prospect",
+      "description": "Un prospect B2B extrait de Google Maps ou synchronise depuis Google Sheets, enrichi et score automatiquement.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "placeId": { "type": "string", "maxLength": 160 },
+        "companyName": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "category": { "type": "string", "maxLength": 120 },
+        "address": { "type": "string", "maxLength": 300 },
+        "city": { "type": "string", "maxLength": 120 },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "phone": { "type": "string", "maxLength": 60 },
+        "website": { "type": "string", "maxLength": 500 },
+        "googleMapsUri": { "type": "string", "maxLength": 500 },
+        "rating": { "type": "number" },
+        "reviewCount": { "type": "integer" },
+        "email": { "type": "string", "maxLength": 200 },
+        "extraEmails": { "type": "array", "description": "Liste bornee d'emails additionnels (max 10)." },
+        "whatsapp": { "type": "string", "maxLength": 300 },
+        "linkedin": { "type": "string", "maxLength": 300 },
+        "instagram": { "type": "string", "maxLength": 300 },
+        "facebook": { "type": "string", "maxLength": 300 },
+        "twitter": { "type": "string", "maxLength": 300 },
+        "siteSummary": { "type": "string", "maxLength": 1200 },
+        "enriched": { "type": "boolean" },
+        "siteAudit": {
+          "type": "object",
+          "description": "Audit technique du site et croisement social (cms, cmsVersion, cmsOutdated, seoScore, seoIssues, siteYear, socialFollowers, socialActivity, linkedinDetails)."
+        },
+        "scoring": {
+          "type": "object",
+          "description": "Scoring automatique du prospect (score, tier, matchedProduct, reasons)."
+        },
+        "openData": {
+          "type": "object",
+          "description": "Donnees officielles Data.gouv / Annuaire des Entreprises, Open Graph et coordonnees du dirigeant."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["nouveau", "enrichi", "en_sequence", "envoye", "repondu", "qualifie", "desinscrit"]
+        },
+        "sequenceId": { "type": "string", "maxLength": 128 },
+        "currentStep": { "type": "integer" },
+        "nextActionAt": { "type": "string", "maxLength": 64 },
+        "lastContactedAt": { "type": "string", "maxLength": 64 },
+        "gmailThreadId": { "type": "string", "maxLength": 160 },
+        "gmailMessageId": { "type": "string", "maxLength": 160 },
+        "notes": { "type": "string", "maxLength": 2000 },
+        "source": { "type": "string", "enum": ["google_maps", "google_sheets", "manuel", "data_gouv"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "placeId",
+        "companyName",
+        "category",
+        "address",
+        "city",
+        "lat",
+        "lng",
+        "phone",
+        "website",
+        "googleMapsUri",
+        "rating",
+        "reviewCount",
+        "email",
+        "extraEmails",
+        "whatsapp",
+        "linkedin",
+        "instagram",
+        "facebook",
+        "twitter",
+        "siteSummary",
+        "enriched",
+        "status",
+        "sequenceId",
+        "currentStep",
+        "nextActionAt",
+        "lastContactedAt",
+        "gmailThreadId",
+        "gmailMessageId",
+        "notes",
+        "source",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Sequence": {
+      "title": "Sequence",
+      "description": "Sequence de prospection et relance automatisee de type Brevo avec parametres anti-spam Gmail.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "offerContext": { "type": "string", "maxLength": 2000 },
+        "senderName": { "type": "string", "maxLength": 120 },
+        "senderRole": { "type": "string", "maxLength": 120 },
+        "tone": { "type": "string", "enum": ["professionnel", "chaleureux", "direct", "consultatif"] },
+        "active": { "type": "boolean" },
+        "stopOnReply": { "type": "boolean" },
+        "includeUnsubscribe": { "type": "boolean" },
+        "plainTextMode": { "type": "boolean" },
+        "dailyQuota": { "type": "integer" },
+        "hourlyCap": { "type": "integer" },
+        "warmupEnabled": { "type": "boolean" },
+        "minDelaySec": { "type": "integer" },
+        "maxDelaySec": { "type": "integer" },
+        "sendWindowStart": { "type": "string", "maxLength": 10 },
+        "sendWindowEnd": { "type": "string", "maxLength": 10 },
+        "steps": { "type": "array", "description": "Liste bornee d'etapes de sequence (1 a 10)." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "name",
+        "offerContext",
+        "senderName",
+        "senderRole",
+        "tone",
+        "active",
+        "stopOnReply",
+        "includeUnsubscribe",
+        "plainTextMode",
+        "dailyQuota",
+        "hourlyCap",
+        "warmupEnabled",
+        "minDelaySec",
+        "maxDelaySec",
+        "sendWindowStart",
+        "sendWindowEnd",
+        "steps",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SendLog": {
+      "title": "SendLog",
+      "description": "Journal d'execution d'envoi Gmail, brouillon, reponse ou action multi-canal.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "prospectId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "prospectName": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "recipientEmail": { "type": "string", "maxLength": 200 },
+        "channel": { "type": "string", "enum": ["gmail", "gmail_draft", "whatsapp", "linkedin", "phone"] },
+        "sequenceId": { "type": "string", "maxLength": 128 },
+        "stepNumber": { "type": "integer" },
+        "subject": { "type": "string", "maxLength": 300 },
+        "bodyPreview": { "type": "string", "maxLength": 2000 },
+        "gmailMessageId": { "type": "string", "maxLength": 160 },
+        "gmailThreadId": { "type": "string", "maxLength": 160 },
+        "status": { "type": "string", "enum": ["sent", "draft", "replied", "task_done", "failed"] },
+        "spamScore": { "type": "integer" },
+        "sentAt": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "prospectId",
+        "prospectName",
+        "recipientEmail",
+        "channel",
+        "sequenceId",
+        "stepNumber",
+        "subject",
+        "bodyPreview",
+        "gmailMessageId",
+        "gmailThreadId",
+        "status",
+        "spamScore",
+        "sentAt",
+        "createdAt"
+      ]
+    },
+    "WorkspaceSetting": {
+      "title": "WorkspaceSetting",
+      "description": "Configuration de synchronisation Google Sheets, quota Gmail et profil business/produits pour le scoring automatique.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "spreadsheetId": { "type": "string", "maxLength": 200 },
+        "spreadsheetTitle": { "type": "string", "maxLength": 200 },
+        "spreadsheetUrl": { "type": "string", "maxLength": 500 },
+        "sheetTabName": { "type": "string", "maxLength": 120 },
+        "lastSyncAt": { "type": "string", "maxLength": 64 },
+        "lastSyncDirection": { "type": "string", "maxLength": 32 },
+        "dailySentCount": { "type": "integer" },
+        "dailySentDate": { "type": "string", "maxLength": 20 },
+        "senderSignature": { "type": "string", "maxLength": 1000 },
+        "businessProfile": {
+          "type": "object",
+          "description": "Profil business, catalogue produits et ponderations de scoring."
+        },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "spreadsheetId",
+        "spreadsheetTitle",
+        "spreadsheetUrl",
+        "sheetTabName",
+        "lastSyncAt",
+        "lastSyncDirection",
+        "dailySentCount",
+        "dailySentDate",
+        "senderSignature",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/prospects/{prospectId}": {
+      "schema": { "$ref": "#/entities/Prospect" },
+      "description": "Prospects B2B de l'utilisateur authentifie."
+    },
+    "/sequences/{sequenceId}": {
+      "schema": { "$ref": "#/entities/Sequence" },
+      "description": "Sequences d'automation et parametres anti-spam Gmail de l'utilisateur."
+    },
+    "/sendLogs/{logId}": {
+      "schema": { "$ref": "#/entities/SendLog" },
+      "description": "Journaux d'envois Gmail et actions multi-canaux de l'utilisateur."
+    },
+    "/workspaceSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/WorkspaceSetting" },
+      "description": "Parametres de synchronisation Google Sheets, quota journalier et profil scoring par utilisateur."
+    }
+  }
+}
